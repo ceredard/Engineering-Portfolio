@@ -49,9 +49,9 @@ window.RESOURCES = [
       { label: "Copy FeatureScript link", url: "https://cad.onshape.com/documents/86498b22e0abe5dcc115876a/w/b04e7fd1ccfd06f1b2fc7e80/e/0272e2690eddf984495efe2e", copy: true }
     ],
     // A YouTube link or a video file path
-    // Video hidden for now: the 123 MB file is over GitHub's 100 MB limit, so it's excluded in .gitignore.
-    // Re-enable once it's compressed (or swap in a YouTube link):
-    // video: "resources/camera-transform/video/camera-transform-tutorial.mp4",
+    // A YouTube link or a video file path. Keep video files well under GitHub's 100 MB limit
+    // (this one was compressed from 123 MB to ~11 MB: 1920 px, H.264).
+    video: "resources/camera-transform/video/camera-transform-tutorial.mp4",
     videoTitle: "Tutorial: measuring a camera transform in Onshape",
     // gallery: [
     //   { src: "resources/camera-transform/images/feature-dialog.png", caption: "Feature dialog with debug lines" },

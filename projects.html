@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project Library</title>
+  <meta name="description" content="Library of engineering projects with CAD, downloads and documentation.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="projects">
+  <div id="site-header"></div>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="eyebrow">Library</span>
+        <h1>Projects</h1>
+        <p>Every project I've documented. Open one to see specs, 3D models, CAD downloads and the full write-up.</p>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <div class="toolbar">
+          <label class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+            <span class="sr-only">Search projects</span>
+            <input id="q" type="search" placeholder="Search by name, tool, or material…" autocomplete="off">
+          </label>
+          <select class="select" id="sort" aria-label="Sort projects">
+            <option value="new">Newest first</option>
+            <option value="old">Oldest first</option>
+            <option value="az">A → Z</option>
+          </select>
+        </div>
+        <div class="filter-chips" id="filters"></div>
+        <div class="result-count" id="count"></div>
+        <div class="grid" id="grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script defer src="data/site.js"></script>
+  <script defer src="data/projects.js"></script>
+  <script defer src="assets/js/site.js"></script>
+  <script defer src="assets/js/projects.js"></script>
+</body>
+</html>

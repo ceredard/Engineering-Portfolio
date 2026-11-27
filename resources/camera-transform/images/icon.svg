@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Transform path: robot origin to camera -->
+  <path d="M14 50 L40 24" stroke="#6B7280" stroke-width="2.5" stroke-dasharray="4 3" stroke-linecap="round" fill="none"/>
+
+  <!-- Camera body -->
+  <rect x="30" y="9" width="7" height="5" rx="1.5" fill="#374151"/>
+  <rect x="26" y="12" width="32" height="24" rx="5" fill="#374151"/>
+  <!-- Lens -->
+  <circle cx="42" cy="24" r="9" fill="#E5E7EB"/>
+  <circle cx="42" cy="24" r="6" fill="#1F2937"/>
+  <circle cx="39.5" cy="21.5" r="1.8" fill="#9CA3AF"/>
+  <!-- Status light -->
+  <circle cx="53" cy="16.5" r="1.8" fill="#22C55E"/>
+
+  <!-- Triad: +X red (forward), +Y green (left), +Z blue (up) -->
+  <g stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="3.5">
+    <path d="M14 50 L32 50" stroke="#DC2626"/>
+    <path d="M27 45.5 L32.5 50 L27 54.5" stroke="#DC2626"/>
+    <path d="M14 50 L14 32" stroke="#2563EB"/>
+    <path d="M9.5 37 L14 31.5 L18.5 37" stroke="#2563EB"/>
+    <path d="M14 50 L4 60" stroke="#16A34A"/>
+    <path d="M4 54 L3.5 60.5 L10 60" stroke="#16A34A"/>
+  </g>
+  <circle cx="14" cy="50" r="3" fill="#111827"/>
+</svg>

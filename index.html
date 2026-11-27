@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Engineering Portfolio</title>
+  <meta name="description" content="Engineering portfolio: projects, CAD, documentation and tools.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="home">
+  <div id="site-header"></div>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <span class="eyebrow" id="hero-role"></span>
+        <h1 id="hero-headline"></h1>
+        <p class="hero-lead" id="hero-tagline"></p>
+        <div class="hero-actions" id="hero-actions"></div>
+        <div class="hero-stats" id="hero-stats"></div>
+      </div>
+    </section>
+
+    <!-- Featured slider -->
+    <section class="section-sm" id="featured">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Featured</span>
+            <h2>Featured projects</h2>
+          </div>
+          <a class="btn btn-ghost" href="projects.html">All projects <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+        <div class="slider" id="slider" aria-roledescription="carousel"></div>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section class="section" id="about">
+      <div class="container about">
+        <div class="about-photo reveal" id="about-photo"></div>
+        <div class="about-text reveal" id="about-text"></div>
+      </div>
+    </section>
+
+    <!-- Recent projects -->
+    <section class="section-sm">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Recent work</span>
+            <h2>Latest projects</h2>
+          </div>
+        </div>
+        <div class="grid" id="recent"></div>
+      </div>
+    </section>
+
+    <!-- Resources teaser -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Resources</span>
+            <h2>Tools I've built</h2>
+            <p>FeatureScripts and engineering tools you can use, with instructions for each.</p>
+          </div>
+        </div>
+        <div class="tiles" id="resource-tiles"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script defer src="data/site.js"></script>
+  <script defer src="data/projects.js"></script>
+  <script defer src="data/resources.js"></script>
+  <script defer src="assets/js/site.js"></script>
+  <script defer src="assets/js/home.js"></script>
+</body>
+</html>

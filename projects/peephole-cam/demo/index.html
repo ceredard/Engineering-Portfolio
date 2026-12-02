@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peephole cam (demo)</title>
+<style>
+  :root { color-scheme: light dark; --bg:#fff; --fg:#1a1a1a; --card:#f2f2f4; --muted:#777; --accent:#2a6df4; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#111; --fg:#eee; --card:#1d1d20; --muted:#999; --accent:#6a9cff; } }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px system-ui, sans-serif; }
+  header { padding:16px; display:flex; justify-content:space-between; align-items:baseline; gap:16px; flex-wrap:wrap; }
+  h1 { margin:0; font-size:1.25rem; }
+  nav.tabs { display:flex; gap:16px; flex:1; }
+  nav.tabs a { color:var(--muted); padding-bottom:2px; }
+  nav.tabs a.active { color:var(--fg); border-bottom:2px solid var(--accent); }
+  .muted { color:var(--muted); font-size:.875rem; }
+  main { padding:0 16px 32px; max-width:1100px; margin:0 auto; }
+  h2 { font-size:1rem; margin:24px 0 8px; color:var(--muted); font-weight:600; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:12px; }
+  .card { background:var(--card); border-radius:8px; overflow:hidden; }
+  .card a.thumb { display:block; aspect-ratio:16/9; background:#000; }
+  .card img { width:100%; height:100%; object-fit:cover; display:block; }
+  .meta { padding:8px 10px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  a { color:var(--accent); text-decoration:none; }
+  button { font:inherit; background:none; border:0; color:#d33; cursor:pointer; padding:4px; }
+  video { width:100%; max-height:70vh; background:#000; border-radius:8px; }
+  .empty { padding:48px 0; text-align:center; }
+  .live { display:grid; grid-template-columns:minmax(0, 2fr) minmax(260px, 1fr); gap:16px; align-items:start; }
+  @media (max-width: 800px) { .live { grid-template-columns:1fr; } }
+  .live img.view { width:100%; aspect-ratio:16/9; background:#000; border-radius:8px; display:block; }
+  #settings { background:var(--card); border-radius:8px; padding:4px 12px 12px; }
+  #settings fieldset { border:0; padding:0; margin:12px 0 0; }
+  #settings legend { color:var(--muted); font-weight:600; font-size:.875rem; padding:0; margin-bottom:4px; }
+  #settings label { display:block; margin:8px 0; font-size:.875rem; }
+  #settings .row { display:flex; align-items:center; gap:8px; }
+  #settings input[type=range] { flex:1; min-width:0; }
+  #settings output { min-width:3.5em; text-align:right; font-variant-numeric:tabular-nums; }
+  #settings select { font:inherit; width:100%; }
+  .tools { display:flex; justify-content:space-between; align-items:center; padding-top:12px; }
+  .tools button { color:var(--accent); }
+
+  /* demo only */
+  .demo-note { margin:0; padding:8px 16px; font-size:.8rem; color:var(--muted); border-bottom:1px solid var(--card); }
+  .ph { width:100%; height:100%; display:grid; place-items:end start; padding:8px; box-sizing:border-box;
+        background:linear-gradient(160deg,#2b2f35,#16181b); color:#cfd3d8; font:12px ui-monospace,monospace; }
+  .player { aspect-ratio:16/9; max-height:70vh; border-radius:8px; overflow:hidden; }
+  .player .ph { place-items:center; font-size:14px; text-align:center; }
+</style></head><body>
+<p class="demo-note">Demo copy of the Pi's web app. Clips are placeholders and nothing here talks to a real camera.</p>
+<header><h1><a href="#" data-go="clips" style="color:inherit">Peephole cam</a></h1>
+<nav class="tabs">
+  <a href="#" data-go="clips" id="tab-clips">Clips</a>
+  <a href="#" data-go="live" id="tab-live">Live &amp; settings</a>
+</nav>
+<span class="muted" id="count"></span></header>
+<main id="main"></main>
+<script>
+const SCHEMA = [{"key": "brightness", "label": "Brightness", "group": "Image", "type": "float", "min": -1.0, "max": 1.0, "step": 0.05, "default": 0.0, "apply": "live"}, {"key": "contrast", "label": "Contrast", "group": "Image", "type": "float", "min": 0.0, "max": 4.0, "step": 0.05, "default": 1.0, "apply": "live"}, {"key": "saturation", "label": "Saturation", "group": "Image", "type": "float", "min": 0.0, "max": 4.0, "step": 0.05, "default": 1.0, "apply": "live"}, {"key": "sharpness", "label": "Sharpness", "group": "Image", "type": "float", "min": 0.0, "max": 8.0, "step": 0.1, "default": 1.0, "apply": "live"}, {"key": "noise_reduction", "label": "Noise reduction", "group": "Image", "type": "enum", "options": ["Off", "Fast", "HighQuality"], "default": "Fast", "apply": "live"}, {"key": "ae_enable", "label": "Auto exposure", "group": "Exposure & colour", "type": "bool", "default": true, "apply": "live"}, {"key": "exposure_value", "label": "Exposure compensation (auto)", "group": "Exposure & colour", "type": "float", "min": -4.0, "max": 4.0, "step": 0.1, "default": 0.0, "apply": "live"}, {"key": "exposure_time_us", "label": "Exposure time µs (manual)", "group": "Exposure & colour", "type": "int", "min": 100, "max": 100000, "step": 100, "default": 20000, "apply": "live"}, {"key": "analogue_gain", "label": "Gain (manual)", "group": "Exposure & colour", "type": "float", "min": 1.0, "max": 16.0, "step": 0.1, "default": 1.0, "apply": "live"}, {"key": "awb_mode", "label": "White balance", "group": "Exposure & colour", "type": "enum", "options": ["Auto", "Tungsten", "Fluorescent", "Indoor", "Daylight", "Cloudy"], "default": "Auto", "apply": "live"}, {"key": "lens_position", "label": "Focus (dioptres, higher = closer)", "group": "Lens & framing", "type": "float", "min": 0.0, "max": 10.0, "step": 0.1, "default": 3.0, "apply": "live"}, {"key": "zoom", "label": "Zoom", "group": "Lens & framing", "type": "float", "min": 1.0, "max": 8.0, "step": 0.1, "default": 1.0, "apply": "live"}, {"key": "pan_x", "label": "Pan left/right (when zoomed)", "group": "Lens & framing", "type": "float", "min": 0.0, "max": 1.0, "step": 0.01, "default": 0.5, "apply": "live"}, {"key": "pan_y", "label": "Pan up/down (when zoomed)", "group": "Lens & framing", "type": "float", "min": 0.0, "max": 1.0, "step": 0.01, "default": 0.5, "apply": "live"}, {"key": "hflip", "label": "Mirror horizontally", "group": "Lens & framing", "type": "bool", "default": false, "apply": "restart"}, {"key": "vflip", "label": "Flip vertically", "group": "Lens & framing", "type": "bool", "default": false, "apply": "restart"}, {"key": "resolution", "label": "Clip resolution", "group": "Recording", "type": "enum", "options": ["1280x720", "1536x864", "1920x1080"], "default": "1280x720", "apply": "restart"}, {"key": "clip_seconds", "label": "Clip length (s)", "group": "Recording", "type": "int", "min": 5, "max": 300, "step": 1, "default": 30, "apply": "app"}, {"key": "motion_threshold", "label": "Motion threshold (raise if shadows/lights trigger it)", "group": "Recording", "type": "float", "min": 0.5, "max": 100.0, "step": 0.5, "default": 7.0, "apply": "app"}, {"key": "cooldown_seconds", "label": "Cooldown after clip (s)", "group": "Recording", "type": "int", "min": 0, "max": 60, "step": 1, "default": 3, "apply": "app"}, {"key": "retention_gb", "label": "Keep at most (GB)", "group": "Recording", "type": "float", "min": 0.5, "max": 500.0, "step": 0.5, "default": 8.0, "apply": "app"}];
+const pad = (n) => String(n).padStart(2, "0");
+const DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const dayLabel = (d) => `${DAYS[d.getDay()]} ${pad(d.getDate())} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+const hms = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+
+// placeholder clips over three days, newest first
+let clips = [
+  [2026,10,28,[[18,42,7],[17,15,51],[12,3,20],[8,31,44]]],
+  [2026,10,27,[[19,8,2],[16,47,38],[9,12,5]]],
+  [2026,10,26,[[20,55,13],[14,21,9],[11,2,48],[10,58,30],[7,44,1]]]
+].flatMap(([y,m,d,times]) => times.map(([h,mi,s], i) => {
+  const when = new Date(y, m - 1, d, h, mi, s);
+  return { name: `door_${y}${pad(m)}${pad(d)}_${pad(h)}${pad(mi)}${pad(s)}.mp4`, when, mb: 2.4 + ((h * 7 + mi) % 30) / 10 };
+}));
+let values = Object.fromEntries(SCHEMA.map((f) => [f.key, f.default]));
+let tab = "clips", current = null;
+const main = document.getElementById("main");
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const thumb = (c) => `<div class="ph">${c.when.getFullYear()}-${pad(c.when.getMonth()+1)}-${pad(c.when.getDate())} ${hms(c.when)}</div>`;
+
+function renderClips() {
+  const count = document.getElementById("count");
+  count.innerHTML = `${clips.length} clip${clips.length === 1 ? "" : "s"}` +
+    (clips.length ? ` <button id="del-all" style="margin-left:12px" title="Delete all recordings">Delete all</button>` : "");
+  let html = "";
+  const i = current ? clips.findIndex((c) => c.name === current) : -1;
+  if (i >= 0) {
+    const c = clips[i], newer = clips[i - 1], older = clips[i + 1];
+    html += `<div class="player"><div class="ph">${esc(c.name)}<br>Placeholder: real clips stay on the Pi</div></div>
+      <div class="meta">
+        ${older ? `<a id="prev" href="#" data-clip="${older.name}" title="Older (left arrow)">&#8249; Older</a>` : `<span class="muted">&#8249; Older</span>`}
+        <strong>${dayLabel(c.when)}, ${hms(c.when)}</strong>
+        ${newer ? `<a id="next" href="#" data-clip="${newer.name}" title="Newer (right arrow)">Newer &#8250;</a>` : `<span class="muted">Newer &#8250;</span>`}
+      </div>
+      <div class="meta"><span></span><a href="#" data-nodl>Download</a></div>`;
+  }
+  if (!clips.length) html += `<p class="empty muted">No clips yet.</p>`;
+  let day = null;
+  clips.forEach((c) => {
+    const label = dayLabel(c.when);
+    if (label !== day) { html += `${day ? "</div>" : ""}<h2>${label}</h2><div class="grid">`; day = label; }
+    html += `<div class="card"><a class="thumb" href="#" data-clip="${c.name}">${thumb(c)}</a>
+      <div class="meta"><span>${hms(c.when)} <span class="muted">${c.mb.toFixed(1)} MB</span></span>
+      <button data-del="${c.name}" title="Delete">&#128465;</button></div></div>`;
+  });
+  if (day) html += "</div>";
+  main.innerHTML = html;
+}
+
+function renderLive() {
+  document.getElementById("count").innerHTML = `<span id="status"></span>`;
+  const groups = [];
+  SCHEMA.forEach((f) => {
+    let g = groups.find((x) => x[0] === f.group);
+    if (!g) groups.push(g = [f.group, []]);
+    g[1].push(f);
+  });
+  main.innerHTML = `<div class="live"><div>
+      <div class="player" style="max-height:none"><div class="ph">Live view placeholder<br>(the Pi streams MJPEG here)</div></div>
+      <p class="muted">Live view is a few frames per second and lower resolution than the recorded clips.
+      Settings marked &#8635; apply after the current clip finishes.</p></div>
+    <form id="settings" onsubmit="return false">
+    ${groups.map(([g, fields]) => `<fieldset><legend>${esc(g)}</legend>${fields.map((f) => `
+      <label>${esc(f.label)}${f.apply === "restart" ? " ↻" : ""}
+      ${f.type === "bool" ? `<input type="checkbox" name="${f.key}" ${values[f.key] ? "checked" : ""}>`
+        : f.type === "enum" ? `<select name="${f.key}">${f.options.map((o) => `<option ${values[f.key] === o ? "selected" : ""}>${o}</option>`).join("")}</select>`
+        : `<span class="row"><input type="range" name="${f.key}" min="${f.min}" max="${f.max}" step="${f.step}" value="${values[f.key]}"><output>${values[f.key]}</output></span>`}
+      </label>`).join("")}</fieldset>`).join("")}
+      <div class="tools"><button type="button" id="reset">Reset to defaults</button></div>
+    </form></div>`;
+}
+
+function render() {
+  document.getElementById("tab-clips").className = tab === "clips" ? "active" : "";
+  document.getElementById("tab-live").className = tab === "live" ? "active" : "";
+  tab === "clips" ? renderClips() : renderLive();
+}
+
+let timer;
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("a, button");
+  if (!t) return;
+  if (t.dataset.go) { e.preventDefault(); tab = t.dataset.go; current = null; render(); }
+  else if (t.dataset.clip) { e.preventDefault(); current = t.dataset.clip; render(); scrollTo(0, 0); }
+  else if (t.hasAttribute("data-nodl")) { e.preventDefault(); alert("Downloads are turned off in the demo."); }
+  else if (t.dataset.del) {
+    if (!confirm("Delete this clip?")) return;
+    clips = clips.filter((c) => c.name !== t.dataset.del);
+    if (current === t.dataset.del) current = null;
+    render();
+  } else if (t.id === "del-all") {
+    if (!confirm(`Delete ALL ${clips.length} recordings? This cannot be undone. (Demo: reload to get them back.)`)) return;
+    clips = []; current = null; render();
+  } else if (t.id === "reset") {
+    if (!confirm("Reset all camera settings to defaults?")) return;
+    values = Object.fromEntries(SCHEMA.map((f) => [f.key, f.default])); render(); saved();
+  }
+});
+function saved() {
+  const s = document.getElementById("status");
+  s.textContent = "Saving…";
+  clearTimeout(timer);
+  timer = setTimeout(() => { s.textContent = "Saved"; }, 150);
+}
+document.addEventListener("input", (e) => {
+  const el = e.target;
+  if (!el.name) return;
+  if (el.type === "range") el.nextElementSibling.value = el.value;
+  values[el.name] = el.type === "checkbox" ? el.checked : el.type === "range" ? Number(el.value) : el.value;
+  saved();
+});
+document.addEventListener("keydown", (e) => {
+  if (tab !== "clips" || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  const link = document.getElementById(e.key === "ArrowLeft" ? "prev" : e.key === "ArrowRight" ? "next" : "");
+  if (link) { e.preventDefault(); link.click(); }
+});
+render();
+</script>
+</body></html>

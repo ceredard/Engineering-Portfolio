@@ -9,6 +9,7 @@
    - Order here is the order used for ties; the site sorts by date.
    ========================================================= */
 window.PROJECT_LIST = [
+  "peephole-cam",
   "thrifty-canjunction",
   "alex-drawer-riser",
   "golf-ball-sleeve",

@@ -49,8 +49,9 @@
     const d = { ...data };
     if (!d.id) d.id = (src.match(/projects\/([^/]+)\/project\.js/) || [])[1];
     d.cover = r(d.cover);
+    if (d.demo) d.demo = { ...d.demo, file: r(d.demo.file) };
     if (d.gallery) d.gallery = d.gallery.map((g) => ({ ...g, src: r(g.src) }));
-    ["downloads", "models", "docs"].forEach((k) => {
+    ["downloads", "models", "layers", "docs"].forEach((k) => {
       if (d[k]) d[k] = d[k].map((x) => ({
         ...x,
         file: r(x.file),

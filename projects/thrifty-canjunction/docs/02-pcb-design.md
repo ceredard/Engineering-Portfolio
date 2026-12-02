@@ -18,9 +18,7 @@ Each side has the same three connection options, laid out so one board can be bu
 
 ## Layout
 
-| Top | Bottom |
-|---|---|
-| ![Top layer: copper, mask and silkscreen](../images/rev1-top.svg) | ![Bottom layer (mirrored)](../images/rev1-bottom.svg) |
+Explore the copper, solder mask and silkscreen layer by layer in the **PCB Layers** viewer above. You can flip to the bottom side or spread the layers apart.
 
 - **15 × 55 mm, 2-layer, 1.6 mm FR-4**
 - The silkscreen carries the product name, SKUs, revision, **CANH/CANL** at every connection, the **Continuous / Terminated** sides, and the termination button's function, so teams don't need a manual on the robot.

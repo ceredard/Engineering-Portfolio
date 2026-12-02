@@ -35,6 +35,8 @@ function render() {
   if (item.video) blocks.push(["video", kind === "resource" ? "Tutorial video" : "Video"]);
   if (has("gallery")) blocks.push(["gallery", "Gallery"]);
   if (has("models")) blocks.push(["model", "3D Model"]);
+  if (has("layers")) blocks.push(["layers", "PCB Layers"]);
+  if (item.demo) blocks.push(["demo", item.demo.label || "Live demo"]);
   if (has("specs")) blocks.push(["specs", "Specifications"]);
   if (has("docs")) blocks.push(["docs", kind === "resource" ? "Instructions" : "Documentation"]);
   if (has("downloads")) blocks.push(["downloads", "Downloads"]);   // downloads always last
@@ -85,7 +87,9 @@ function render() {
   root.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", () => copyLink(b)));
   if (item.video) renderVideo(document.getElementById("video-body"));
   if (has("gallery")) renderGallery(document.getElementById("gallery-body"));
+  if (item.demo) renderDemo(document.getElementById("demo-body"));
   if (has("models")) renderModel(document.getElementById("model-body"));
+  if (has("layers")) renderLayers(document.getElementById("layers-body"));
   if (has("specs")) renderSpecs(document.getElementById("specs-body"));
   if (has("downloads")) renderDownloads(document.getElementById("downloads-body"));
   if (has("docs")) renderDocs(document.getElementById("docs-body"));
@@ -150,6 +154,19 @@ function renderVideo(el) {
   }));
 }
 
+// An interactive page from the project folder (e.g. a copy of a web app), shown in a frame
+function renderDemo(el) {
+  const d = item.demo;
+  el.innerHTML = `
+    <div class="demo">
+      <div class="viewer-bar"><span class="viewer-title">${P.esc(d.title || d.label || "Demo")}</span>
+        <a class="tbtn" href="${P.esc(d.file)}" target="_blank" rel="noopener">Open in new tab</a></div>
+      <iframe src="${P.esc(d.file)}" title="${P.esc(d.title || d.label || item.title + " demo")}" loading="lazy"
+        style="height:${Number(d.height) || 620}px"></iframe>
+    </div>
+    ${d.note ? `<p class="gallery-caption">${P.esc(d.note)}</p>` : ""}`;
+}
+
 function renderGallery(el) {
   const g = item.gallery;
   el.innerHTML = `
@@ -168,7 +185,7 @@ function renderGallery(el) {
 }
 
 function renderModel(el) {
-  el.innerHTML = `<div class="viewer" id="viewer"><div class="viewer-status">3D viewer loads when you scroll here…</div></div>`;
+  el.innerHTML = `<div class="viewer" id="viewer"><div class="viewer-port"><div class="viewer-status">3D viewer loads when you scroll here…</div></div></div>`;
   const box = el.querySelector("#viewer");
   const start = async () => {
     box.querySelector(".viewer-status").textContent = "Loading 3D viewer…";
@@ -176,10 +193,30 @@ function renderModel(el) {
       const { createViewer } = await import("./viewer.js");
       createViewer(box, item.models);
     } catch (err) {
-      box.innerHTML = `<div class="viewer-status">Couldn't start the 3D viewer (${P.esc(err.message)}).</div>`;
+      box.innerHTML = `<div class="viewer-port"><div class="viewer-status">Couldn't start the 3D viewer (${P.esc(err.message)}).</div></div>`;
     }
   };
   // Only download three.js once the viewer is near the screen.
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((es) => {
+      if (es.some((e) => e.isIntersecting)) { io.disconnect(); start(); }
+    }, { rootMargin: "300px" });
+    io.observe(box);
+  } else start();
+}
+
+// PCB layer viewer (per-layer plots from KiCad), loaded when scrolled near
+function renderLayers(el) {
+  el.innerHTML = `<div class="pcbv"><div class="viewer-status" style="position:static;padding:40px">Layer viewer loads when you scroll here…</div></div>`;
+  const box = el.querySelector(".pcbv");
+  const start = async () => {
+    try {
+      const { createLayerViewer } = await import("./layers.js");
+      createLayerViewer(box, item.layers);
+    } catch (err) {
+      box.innerHTML = `<div class="viewer-status" style="position:static;padding:40px">Couldn't start the layer viewer (${P.esc(err.message)}).</div>`;
+    }
+  };
   if ("IntersectionObserver" in window) {
     const io = new IntersectionObserver((es) => {
       if (es.some((e) => e.isIntersecting)) { io.disconnect(); start(); }

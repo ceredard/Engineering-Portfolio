@@ -1,10 +1,6 @@
 # Design evolution
 
-The CANjunction went through four revisions in about 14 months. Each drawing below is generated from that revision's KiCad file in my git history.
-
-| Prototype · Nov 2024 | REV 0.2 · Dec 2024 | REV 0.3 · Dec 2024 – Jun 2025 | REV 1.0 · Jan 2026 |
-|---|---|---|---|
-| ![Prototype](../images/evolution-proto.svg) | ![REV 0.2](../images/evolution-rev02.svg) | ![REV 0.3](../images/evolution-rev03.svg) | ![REV 1.0](../images/rev1-top.svg) |
+The CANjunction went through four revisions in about 14 months. Every revision is in the **PCB Layers** viewer above, plotted from that revision's KiCad file in my git history. Pick one from the menu to compare.
 
 ## Prototype (Nov 2024)
 
